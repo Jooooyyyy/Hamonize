@@ -64,8 +64,24 @@ public struct Function: Declaration,
     
     public let body: String?
     
-    /// All others functions reference this function's body invokes.
-    public let functionCalls: [String]
+    /// The list of function calls happening in this function, including calls from nested functions or closures.
+    ///
+    /// Given this function:
+    ///
+    /// ```swift
+    /// func sampleCode() {
+    ///     closure {
+    ///         functionCall()
+    ///     }
+    ///
+    ///     functionCall()
+    /// }
+    /// ```
+    ///
+    /// calling this will return: `["closure", "functionCall", "functionCall"]`.
+    public var functionCalls: [String] {
+        children.as(FunctionCall.self).map { $0.text }
+    }
     
     public func invokes(_ function: String) -> Bool {
         functionCalls.contains(function)
