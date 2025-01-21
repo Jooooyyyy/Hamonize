@@ -26,17 +26,13 @@ public struct If: DeclarationDecoration, SyntaxNodeProviding {
     public var description: String {
         node.trimmedDescription
     }
-    
-    public var conditions: [String] {
-        node.conditions.map(\.trimmedDescription)
-    }
-    
+        
     public var elseIf: If? {
         Self(node: node.elseBody?.as(IfExprSyntax.self))
     }
     
-    public var elseBody: Body? {
-        Body(node: node.elseBody?.as(CodeBlockSyntax.self)?.statements)
+    public var `else`: Else? {
+        Else(node: node.elseBody?.as(CodeBlockSyntax.self))
     }
     
     internal init(node: IfExprSyntax) {
@@ -49,10 +45,14 @@ public struct If: DeclarationDecoration, SyntaxNodeProviding {
     }
 }
 
-// MARK: BodyProviding comformance
+// MARK: Providers comformance
 
-extension If: BodyProviding {
+extension If: BodyProviding, ConditionsProviding {
     public var body: Body? {
         Body(node: node.body.statements)
+    }
+    
+    public var conditions: [Condition] {
+        node.conditions.map(Condition.init(node:))
     }
 }
